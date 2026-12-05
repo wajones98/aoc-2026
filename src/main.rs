@@ -1,10 +1,13 @@
 mod challenge;
 mod input;
+mod days;
 
-use crate::challenge::{Challenge, Day01};
+use crate::challenge::{Challenge};
 use std::env;
 use std::error::Error;
 use std::process;
+
+use crate::days::{Day01};
 
 fn main() {
     if let Err(e) = run_cli() {
