@@ -1,4 +1,5 @@
 use crate::input::{LineLoader, LoadError, Loader};
+use std::collections::HashMap;
 use std::error::Error;
 use std::fmt::{Debug, Display};
 use std::time::Instant;
@@ -50,11 +51,28 @@ impl Challenge for Day01 {
     type Output = u32;
 
     fn part1(input: &[u32]) -> u32 {
-        input.iter().sum()
+        let mut occurences: HashMap<u32, u32> = HashMap::new();
+        for id in input {
+            *occurences.entry(*id).or_insert(0) += 1;
+        }
+
+        let mut top_occurences: Vec<_> = occurences.iter().collect();  
+        top_occurences.sort_by(|a, b| b.1.cmp(a.1));
+
+        top_occurences[0..3].into_iter().map(|f| f.0).product() 
     }
 
     fn part2(input: &[u32]) -> u32 {
-        input.iter().product()
+        let mut occurences: HashMap<u32, u32> = HashMap::new();
+        for id in input {
+            *occurences.entry(*id).or_insert(0) += 1;
+        }
+
+        let mut top_occurences: Vec<_> = occurences.iter().collect();  
+        top_occurences.sort_by(|a, b| b.1.cmp(a.1));
+        top_occurences.reverse();
+
+        top_occurences[0..3].into_iter().map(|f| f.0).product() 
     }
 }
 
@@ -64,8 +82,30 @@ mod tests {
 
     #[test]
     fn test_day01() {
-        let (p1, p2) = Day01::test("10\n20\n30").unwrap();
-        assert_eq!(p1, 60);
-        assert_eq!(p2, 6000);
+        let data = "\
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76";
+        let (p1, p2) = Day01::test(data).unwrap();
+        assert_eq!(p1, 186_276);
+        assert_eq!(p2, 193_050);
     }
 }
