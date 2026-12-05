@@ -43,7 +43,6 @@ pub trait Loader<Item = String> {
     }
 }
 
-// Default line-by-line parser for any type implementing FromStr
 pub struct LineLoader<T = String>(PhantomData<T>);
 
 impl<T: FromStr> Loader<T> for LineLoader<T> {
@@ -55,6 +54,26 @@ impl<T: FromStr> Loader<T> for LineLoader<T> {
             .enumerate()
             .map(|(idx, line)| {
                 line.parse::<T>().map_err(|source| LoadError::Parse {
+                    line: idx + 1,
+                    source,
+                })
+            })
+            .collect()
+    }
+}
+
+pub struct CharLoader<T>(PhantomData<T>);
+
+impl<T: TryFrom<char>> Loader<T> for CharLoader<T> {
+    type Err = T::Error;
+
+    fn parse(input: &str) -> Result<Vec<T>, LoadError<Self::Err>> {
+        input
+            .trim()
+            .chars()
+            .enumerate()
+            .map(|(idx, ch)| {
+                T::try_from(ch).map_err(|source| LoadError::Parse {
                     line: idx + 1,
                     source,
                 })
