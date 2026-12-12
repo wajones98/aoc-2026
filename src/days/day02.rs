@@ -10,25 +10,25 @@ impl Challenge for Day02 {
     type Output = i32;
 
     fn part1(input: &[Self::Input]) -> Self::Output {
-       let mut sum: i32 = 0; 
-       let mut current: Option<&Waypoint> = None;
-       for w in input {
-        if current == None {
-            current = Some(w);
-            continue;
-        } else if w == current.unwrap() {
-            sum += *w as i32 + 1
-        }
-
-        sum += *current.unwrap() as i32 - *w as i32 + 1;
-        current = Some(w);
-       }
-       sum
+        let mut i = 0; 
+        let mut sum = calculate_distance(&Waypoint::Red, &input[0]);
+        while i < input.len() - 1 {
+            sum += calculate_distance(&input[i],&input[i + 1]);
+            i += 1;
+        } 
+        sum
     }
 
     fn part2(_input: &[Self::Input]) -> Self::Output {
-       0 
+        0
     }
+}
+
+fn calculate_distance(from: &Waypoint, to: &Waypoint) -> i32 {
+    if from == to {
+        return 6;
+    }
+    (*to as i32 - *from as i32).abs()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,12 +38,12 @@ pub enum Waypoint {
     Yellow,
     Green,
     Blue,
-    Violet
+    Violet,
 }
 
 impl TryFrom<char> for Waypoint {
     type Error = String;
-    
+
     fn try_from(c: char) -> Result<Self, Self::Error> {
         match c {
             'r' => Ok(Waypoint::Red),
@@ -60,6 +60,22 @@ impl TryFrom<char> for Waypoint {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_calculate_distance() {
+        let test_cases: Vec<(Waypoint, Waypoint, i32)> = vec![
+            (Waypoint::Red, Waypoint::Orange, 1),
+            (Waypoint::Orange, Waypoint::Yellow, 1),
+            (Waypoint::Red, Waypoint::Yellow, 2),
+            (Waypoint::Red, Waypoint::Violet, 5),
+            (Waypoint::Violet, Waypoint::Red, 5),
+            (Waypoint::Yellow, Waypoint::Orange, 1),
+            (Waypoint::Violet, Waypoint::Violet, 6),
+        ];
+        for (from, to, result) in test_cases {
+            assert_eq!(calculate_distance(&from, &to), result);
+        }
+    }
 
     #[test]
     fn test_roygbv() {
