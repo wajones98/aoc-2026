@@ -17,8 +17,23 @@ impl Challenge for Day02 {
             .sum()
     }
 
-    fn part2(_input: &[Self::Input]) -> Self::Output {
-        0
+    fn part2(input: &[Self::Input]) -> Self::Output {
+        let mut waypoints: Vec<Waypoint> = input.to_vec();
+
+        waypoints.sort_by_key(|wp| match wp {
+            Waypoint::Red => 1,
+            Waypoint::Violet => 2,
+            Waypoint::Blue => 3,
+            Waypoint::Green => 4,
+            Waypoint::Yellow => 5,
+            Waypoint::Orange => 6,
+        });
+         
+        std::iter::once(&Waypoint::Red)
+            .chain(&waypoints)
+            .zip(&waypoints)
+            .map(|(from, to)| calculate_distance(from, to))
+            .sum()
     }
 }
 
@@ -70,7 +85,14 @@ mod tests {
             (Waypoint::Violet, Waypoint::Blue, 5),
         ];
         for (from, to, expected) in test_cases {
-            assert_eq!(expected, calculate_distance(&from, &to), "Expected {} for source {:?} and destination {:?}", expected, from, to);
+            assert_eq!(
+                expected,
+                calculate_distance(&from, &to),
+                "Expected {} for source {:?} and destination {:?}",
+                expected,
+                from,
+                to
+            );
         }
     }
 
@@ -93,5 +115,26 @@ mod tests {
         let data = "vvvvvv";
         let (p1, _) = Day02::test(data).unwrap();
         assert_eq!(p1, 35);
+    }
+
+
+    #[test]
+    fn test_part2() {
+        let test_cases: Vec<(&str, &str, i32)> = vec![
+            ("vrvbvg", "rvvvbg", 33),
+            ("groovyyoyo", "rvgyyyoooo", 55),
+            ("roygbvroygbvroygbv", "rrrvvvbbbgggyyyooo", 103)
+        ];
+        for (input, expected_string, expected_sum) in test_cases {
+            let (_, p2) = Day02::test(input).unwrap();
+            assert_eq!(
+                expected_sum,
+                p2,
+                "Expected {} for input {:?} with sorting {:?}",
+                expected_sum,
+                input,
+                expected_string
+            );
+        }
     }
 }
