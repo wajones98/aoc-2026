@@ -1,7 +1,5 @@
 use crate::{challenge::Challenge, input::CharLoader};
 
-const POSITIONS: [Waypoint; 6] = [Waypoint::Red, Waypoint::Orange, Waypoint::Yellow, Waypoint::Green, Waypoint::Blue, Waypoint::Violet];
-
 pub struct Day02;
 
 impl Challenge for Day02 {
