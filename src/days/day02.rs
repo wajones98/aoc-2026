@@ -1,5 +1,7 @@
 use crate::{challenge::Challenge, input::CharLoader};
 
+const POSITIONS: [Waypoint; 6] = [Waypoint::Red, Waypoint::Orange, Waypoint::Yellow, Waypoint::Green, Waypoint::Blue, Waypoint::Violet];
+
 pub struct Day02;
 
 impl Challenge for Day02 {
@@ -27,6 +29,8 @@ impl Challenge for Day02 {
 fn calculate_distance(from: &Waypoint, to: &Waypoint) -> i32 {
     if from == to {
         return 6;
+    } else if *from as i32 > *to as i32 {
+        return 5 - *from as i32 + *to as i32 + 1;
     }
     (*to as i32 - *from as i32).abs()
 }
@@ -68,12 +72,14 @@ mod tests {
             (Waypoint::Orange, Waypoint::Yellow, 1),
             (Waypoint::Red, Waypoint::Yellow, 2),
             (Waypoint::Red, Waypoint::Violet, 5),
-            (Waypoint::Violet, Waypoint::Red, 5),
-            (Waypoint::Yellow, Waypoint::Orange, 1),
+            (Waypoint::Violet, Waypoint::Red, 1),
+            (Waypoint::Yellow, Waypoint::Orange, 5),
             (Waypoint::Violet, Waypoint::Violet, 6),
+            (Waypoint::Yellow, Waypoint::Red, 4),
+            (Waypoint::Violet, Waypoint::Blue, 5),
         ];
-        for (from, to, result) in test_cases {
-            assert_eq!(calculate_distance(&from, &to), result);
+        for (from, to, expected) in test_cases {
+            assert_eq!(expected, calculate_distance(&from, &to), "Expected {} for source {:?} and destination {:?}", expected, from, to);
         }
     }
 
