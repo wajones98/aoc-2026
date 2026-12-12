@@ -12,13 +12,11 @@ impl Challenge for Day02 {
     type Output = i32;
 
     fn part1(input: &[Self::Input]) -> Self::Output {
-        let mut i = 0; 
-        let mut sum = calculate_distance(&Waypoint::Red, &input[0]);
-        while i < input.len() - 1 {
-            sum += calculate_distance(&input[i],&input[i + 1]);
-            i += 1;
-        } 
-        sum
+        std::iter::once(&Waypoint::Red)
+            .chain(input)
+            .zip(input)
+            .map(|(from, to)| calculate_distance(from, to))
+            .sum()
     }
 
     fn part2(_input: &[Self::Input]) -> Self::Output {
@@ -27,12 +25,7 @@ impl Challenge for Day02 {
 }
 
 fn calculate_distance(from: &Waypoint, to: &Waypoint) -> i32 {
-    if from == to {
-        return 6;
-    } else if *from as i32 > *to as i32 {
-        return 5 - *from as i32 + *to as i32 + 1;
-    }
-    (*to as i32 - *from as i32).abs()
+    (*to as i32 - *from as i32 - 1).rem_euclid(6) + 1
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
