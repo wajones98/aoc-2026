@@ -8,7 +8,11 @@ use std::str::FromStr;
 #[derive(Debug)]
 pub enum LoadError<E = Box<dyn Error>> {
     Io(io::Error),
-    Parse { line: usize, source: E },
+    Parse {
+        line: usize,
+        column: usize,
+        source: E,
+    },
     Custom(E),
 }
 
@@ -16,7 +20,14 @@ impl<E: fmt::Display> fmt::Display for LoadError<E> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             LoadError::Io(err) => write!(f, "I/O error: {err}"),
-            LoadError::Parse { line, source } => write!(f, "Parse error on line {line}: {source}"),
+            LoadError::Parse {
+                line,
+                column,
+                source,
+            } => write!(
+                f,
+                "Parse error on line {line} and column {column}: {source}"
+            ),
             LoadError::Custom(err) => write!(f, "{err}"),
         }
     }
@@ -55,6 +66,7 @@ impl<T: FromStr> Loader<T> for LineLoader<T> {
             .map(|(idx, line)| {
                 line.parse::<T>().map_err(|source| LoadError::Parse {
                     line: idx + 1,
+                    column: 1,
                     source,
                 })
             })
@@ -70,12 +82,15 @@ impl<T: TryFrom<char>> Loader<T> for CharLoader<T> {
     fn parse(input: &str) -> Result<Vec<T>, LoadError<Self::Err>> {
         input
             .trim()
-            .chars()
+            .lines()
             .enumerate()
-            .map(|(idx, ch)| {
-                T::try_from(ch).map_err(|source| LoadError::Parse {
-                    line: idx + 1,
-                    source,
+            .flat_map(|(row, line)| {
+                line.chars().enumerate().map(move |(col, ch)| {
+                    T::try_from(ch).map_err(|source| LoadError::Parse {
+                        line: row + 1,
+                        column: col + 1,
+                        source,
+                    })
                 })
             })
             .collect()

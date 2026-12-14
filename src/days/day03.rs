@@ -1,18 +1,36 @@
 use crate::challenge::Challenge;
-use crate::input::{LineLoader};
+use crate::grid::Grid;
+use crate::input::CharLoader;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tile {
+    Tree,
+    Ground,
+}
+
+impl TryFrom<char> for Tile {
+    type Error = String;
+
+    fn try_from(c: char) -> Result<Self, Self::Error> {
+        match c {
+            '#' => Ok(Tile::Tree),
+            '.' => Ok(Tile::Ground),
+            _ => Err(format!("Unknown tile: {c}")),
+        }
+    }
+}
 pub struct Day03;
 
 impl Challenge for Day03 {
-    type Input = u32;
-    type InputLoader = LineLoader<u32>;
+    type Input = Tile;
+    type InputLoader = CharLoader<Tile>;
     type Output = u32;
 
-    fn part1(_input: &[u32]) -> u32 {
-        0
+    fn part1(_input: &[Tile]) -> u32 {
+        let grid = Grid::new(width, height, input);
     }
 
-    fn part2(_input: &[u32]) -> u32 {
+    fn part2(_input: &[Tile]) -> u32 {
         0
     }
 }
