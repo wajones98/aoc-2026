@@ -113,5 +113,39 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_new_grid() {}
+    fn test_new_grid() {
+        Grid::new(2, 2, &['.', '.', '#', '.']);
+    }
+
+    #[test]
+    fn test_grid_display() {
+        let grid = Grid::new(2, 2, &['.', '.', '#', '.']);
+        assert_eq!(grid.to_string(), "..\n#.\n")
+    }
+
+    #[test]
+    fn test_grid_get_value() {
+        let grid = Grid::new(2, 2, &['.', '.', '#', '.']);
+        assert_eq!(grid.get(0, 0).unwrap(), &'.');
+        assert_eq!(grid.get(0, 1).unwrap(), &'#');
+    }
+
+    #[test]
+    fn test_grid_get_index() {
+        let grid = Grid::new(2, 2, &['.', '.', '#', '.']);
+        assert_eq!(grid.get_index(1, 1).unwrap(), 3);
+    }
+
+    #[test]
+    fn test_grid_get_position() {
+        let grid = Grid::new(2, 2, &['.', '.', '#', '.']);
+        assert_eq!(grid.get_position(2).unwrap(), (0, 1));
+    }
+
+    #[test]
+    fn test_grid_put() {
+        let mut grid = Grid::new(2, 2, &['.', '.', '#', '.']);
+        grid.put('s', 1, 0).unwrap();
+        assert_eq!(grid.get(1, 0).unwrap(), &'s');
+    }
 }
