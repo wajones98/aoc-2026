@@ -51,6 +51,12 @@ impl<T: fmt::Display + std::clone::Clone> Grid<T> {
         }
     }
 
+    pub fn put(&mut self, value: T, x: usize, y: usize) -> Result<(), GridError> {
+        let i = self.get_index(x, y)?;
+        self.cells[i] = value;
+        Ok(())
+    }
+
     pub fn get(&self, x: usize, y: usize) -> Result<&T, GridError> {
         self.check_bounds(x, y)?;
         Ok(self
