@@ -6,9 +6,9 @@ use std::marker::PhantomData;
 use std::str::FromStr;
 
 pub struct InputData<T> {
-    line_count: i32,
-    col_length: i32,
-    data: Vec<T>,
+    pub line_count: u32,
+    pub col_length: u32,
+    pub data: Vec<T>,
 }
 
 #[derive(Debug)]
@@ -66,7 +66,7 @@ impl<T: FromStr> Loader<T> for LineLoader<T> {
     type Err = T::Err;
 
     fn parse(input: &str) -> Result<InputData<T>, LoadError<Self::Err>> {
-        let mut line_count: i32 = 0;
+        let mut line_count: u32 = 0;
         let mut col_length: usize = 0;
         let data: Vec<T> = input
             .lines()
@@ -99,7 +99,7 @@ impl<T: TryFrom<char>> Loader<T> for CharLoader<T> {
     type Err = T::Error;
 
     fn parse(input: &str) -> Result<InputData<T>, LoadError<Self::Err>> {
-        let mut line_count: i32 = 0;
+        let mut line_count: u32 = 0;
         let mut col_length: usize = 0;
         let data: Vec<T> = input
             .trim()

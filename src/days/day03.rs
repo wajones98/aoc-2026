@@ -1,11 +1,22 @@
+use std::fmt;
+
 use crate::challenge::Challenge;
 use crate::grid::Grid;
-use crate::input::CharLoader;
+use crate::input::{CharLoader, InputData};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tile {
     Tree,
     Ground,
+}
+
+impl fmt::Display for Tile {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Tile::Tree => write!(f, "#"),
+            Tile::Ground => write!(f, "."),
+        }
+    }
 }
 
 impl TryFrom<char> for Tile {
@@ -26,11 +37,21 @@ impl Challenge for Day03 {
     type InputLoader = CharLoader<Tile>;
     type Output = u32;
 
-    fn part1(_input: &[Tile]) -> u32 {
-        let grid = Grid::new(width, height, input);
+    fn part1(input: &InputData<Tile>) -> Self::Output {
+        let grid = Grid::new(
+            input.col_length as usize,
+            input.line_count as usize,
+            &input.data,
+        );
+
+        for y in 0..grid.get_height() {
+            for x in 0..grid.get_width() {}
+        }
+
+        0
     }
 
-    fn part2(_input: &[Tile]) -> u32 {
+    fn part2(_input: &InputData<Tile>) -> Self::Output {
         0
     }
 }

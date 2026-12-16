@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::challenge::Challenge;
-use crate::input::{LineLoader};
+use crate::input::{InputData, LineLoader};
 
 pub struct Day01;
 
@@ -10,29 +10,29 @@ impl Challenge for Day01 {
     type InputLoader = LineLoader<u32>;
     type Output = u32;
 
-    fn part1(input: &[u32]) -> u32 {
+    fn part1(input: &InputData<Self::Input>) -> u32 {
         let mut occurences: HashMap<u32, u32> = HashMap::new();
-        for id in input {
+        for id in &input.data {
             *occurences.entry(*id).or_insert(0) += 1;
         }
 
-        let mut top_occurences: Vec<_> = occurences.iter().collect();  
+        let mut top_occurences: Vec<_> = occurences.iter().collect();
         top_occurences.sort_by(|a, b| b.1.cmp(a.1));
 
-        top_occurences[0..3].into_iter().map(|f| f.0).product() 
+        top_occurences[0..3].into_iter().map(|f| f.0).product()
     }
 
-    fn part2(input: &[u32]) -> u32 {
+    fn part2(input: &InputData<Self::Input>) -> u32 {
         let mut occurences: HashMap<u32, u32> = HashMap::new();
-        for id in input {
+        for id in &input.data {
             *occurences.entry(*id).or_insert(0) += 1;
         }
 
-        let mut top_occurences: Vec<_> = occurences.iter().collect();  
+        let mut top_occurences: Vec<_> = occurences.iter().collect();
         top_occurences.sort_by(|a, b| b.1.cmp(a.1));
         top_occurences.reverse();
 
-        top_occurences[0..3].into_iter().map(|f| f.0).product() 
+        top_occurences[0..3].into_iter().map(|f| f.0).product()
     }
 }
 
