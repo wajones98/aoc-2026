@@ -1,9 +1,9 @@
 mod challenge;
-mod input;
 mod days;
 mod grid;
+mod input;
 
-use crate::challenge::{Challenge};
+use crate::challenge::Challenge;
 use std::env;
 use std::error::Error;
 use std::process;
@@ -36,10 +36,9 @@ fn run_cli() -> Result<(), Box<dyn Error>> {
     match day {
         1 => Day01::run(&path)?,
         2 => Day02::run(&path)?,
-        2 => Day03::run(&path)?,
+        3 => Day03::run(&path)?,
         _ => return Err(format!("Day {day} is not implemented yet").into()),
     }
 
     Ok(())
 }
-

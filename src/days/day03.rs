@@ -44,11 +44,34 @@ impl Challenge for Day03 {
             &input.data,
         );
 
+        let mut squares = 0;
+
         for y in 0..grid.get_height() {
-            for x in 0..grid.get_width() {}
+            for x in 0..grid.get_width() {
+                let cell = grid.get(x, y).unwrap();
+                if *cell != Tile::Tree {
+                    continue;
+                }
+
+                let mut size = 1;
+                loop {
+                    if y + size >= grid.get_height() || x + size >= grid.get_width() {
+                        break;
+                    }
+                    let bottom = grid.get(x, y + size).unwrap();
+                    let right = grid.get(x + size, y).unwrap();
+                    let diagonal = grid.get(x + size, y + size).unwrap();
+
+                    if *bottom == Tile::Tree && *right == Tile::Tree && *diagonal == Tile::Tree {
+                        squares += 1;
+                    }
+
+                    size += 1;
+                }
+            }
         }
 
-        0
+        squares
     }
 
     fn part2(_input: &InputData<Tile>) -> Self::Output {
@@ -62,9 +85,22 @@ mod tests {
 
     #[test]
     fn test_day01() {
-        let data = "";
-        let (p1, p2) = Day03::test(data).unwrap();
-        assert_eq!(p1, 186_276);
-        assert_eq!(p2, 193_050);
+        let test_cases: Vec<(&str, u32)> = vec![
+            ("#...#\n.....\n.....\n.....\n#...#", 1),
+            (".#..#\n.....\n.....\n.#..#\n.....", 1),
+            (".....\n.....\n.##..\n.##..\n.....", 1),
+            ("#.###\n.##.#\n##.##\n.#.#.\n.##.#", 1),
+            ("#..#\n.##.\n.##.\n#..#", 2),
+            ("#...#\n.....\n..#.#\n.....\n#.#.#", 2),
+            // (".....\n.....\n.....\n.....\n.....", 2),
+        ];
+        for (input, expected) in test_cases {
+            let (p1, _) = Day03::test(input).unwrap();
+            assert_eq!(
+                p1, expected,
+                "Expected {} squares for grid\n{}\n",
+                expected, input
+            );
+        }
     }
 }
