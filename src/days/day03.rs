@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::fmt;
 
 use crate::challenge::Challenge;
@@ -74,8 +75,67 @@ impl Challenge for Day03 {
         squares
     }
 
-    fn part2(_input: &InputData<Tile>) -> Self::Output {
-        0
+    fn part2(input: &InputData<Tile>) -> Self::Output {
+        let grid = Grid::new(
+            input.col_length as usize,
+            input.line_count as usize,
+            &input.data,
+        );
+
+        let mut squares = 0;
+
+        let mut trees: HashSet<(usize, usize)> = HashSet::new();
+
+        for y in 0..grid.get_height() {
+            for x in 0..grid.get_width() {
+                let cell = grid.get(x, y).unwrap();
+                if *cell == Tile::Tree {
+                    trees.insert((x, y));
+                }
+            }
+        }
+
+        for (x, y) in trees.iter() {
+            let x = *x;
+            let y = *y;
+
+            for (x1, y1) in trees.iter().filter(|(x1, y1)| *x1 >= x && *y1 > y) {
+                let top_left = (x, y);
+                let top_right = (*x1, *y1);
+                if top_right.1 >= grid.get_height() || top_right.0 >= grid.get_width() {
+                    continue;
+                }
+
+                let top_right_cell = grid.get(top_right.0, top_right.1).unwrap();
+                if *top_right_cell != Tile::Tree {
+                    continue;
+                }
+
+                let diff: (i32, i32) =
+                    (top_right.0 as i32 - x as i32, top_right.1 as i32 - y as i32);
+                let diff = (diff.1, -diff.0);
+
+                let bottom_left: (i32, i32) =
+                    (top_left.0 as i32 + diff.0, top_left.1 as i32 + diff.1);
+                let bottom_right: (i32, i32) =
+                    (top_right.0 as i32 + diff.0, top_right.1 as i32 + diff.1);
+
+                let bottom_left = grid.get(bottom_left.0 as usize, bottom_left.1 as usize);
+                if bottom_left.is_err() {
+                    continue;
+                }
+                let bottom_right = grid.get(bottom_right.0 as usize, bottom_right.1 as usize);
+                if bottom_right.is_err() {
+                    continue;
+                }
+
+                if *bottom_left.unwrap() == Tile::Tree && *bottom_right.unwrap() == Tile::Tree {
+                    squares += 1;
+                }
+            }
+        }
+
+        squares
     }
 }
 
@@ -92,12 +152,27 @@ mod tests {
             ("#.###\n.##.#\n##.##\n.#.#.\n.##.#", 1),
             ("#..#\n.##.\n.##.\n#..#", 2),
             ("#...#\n.....\n..#.#\n.....\n#.#.#", 2),
-            // (".....\n.....\n.....\n.....\n.....", 2),
         ];
         for (input, expected) in test_cases {
             let (p1, _) = Day03::test(input).unwrap();
             assert_eq!(
                 p1, expected,
+                "Expected {} squares for grid\n{}\n",
+                expected, input
+            );
+        }
+    }
+
+    #[test]
+    fn test_day02() {
+        let test_cases: Vec<(&str, u32)> = vec![(
+            "#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#",
+            6,
+        )];
+        for (input, expected) in test_cases {
+            let (_, p2) = Day03::test(input).unwrap();
+            assert_eq!(
+                p2, expected,
                 "Expected {} squares for grid\n{}\n",
                 expected, input
             );
